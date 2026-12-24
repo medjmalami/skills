@@ -1,9 +1,10 @@
 ---
+
 name: engineering-practices-review
-description: "Review code against the repo's documented coding standards, a Fowler code smell baseline and core engineering practices: separation of concerns, error handling, type safety, DRY, edge cases, design, performance and scalability, security, and integration. Use when the user asks if code is well engineered, meets standards or follows best practices, or asks for a code quality or architecture review of a diff, branch, PR, file, folder or module. Not for checking code against a spec, or for debugging a specific failure."
+description: "Review code against the repo's documented coding standards, a Fowler code smell baseline and core engineering practices: separation of concerns, error handling, type safety, DRY, edge cases, design, performance and scalability, security, and integration. Uses parallel sub-agents. Use when the user asks if code is well engineered, meets standards or follows best practices, or asks for a code quality or architecture review of a diff, branch, PR, file, folder or module. Not for checking code against a spec, or for debugging a specific failure."
 license: MIT
 metadata:
-  opencode/slash: "true"
+opencode/slash: "true"
 ---
 
 # Engineering practices review
@@ -12,28 +13,72 @@ Answer one question: does this code meet the repo's standards and good engineeri
 
 This is a read-only review. Do not edit files, commit, or change branches. Whether the code matches a spec, test coverage and release readiness are out of scope.
 
+## How the work is split
+
+You are the **orchestrator**. This skill explicitly asks you to spawn sub-agents and run them in parallel. You do steps 1 and 2, delegate steps 3 to 6 to sub-agents, then write the report (step 7). Do not review the code for findings yourself while a sub-agent can do it.
+
+If you were spawned as a sub-agent by this skill, do only the job in your brief and do not spawn further agents.
+
 ## 1. Pick the target
 
 - The user names a commit, branch or tag: review `git diff --merge-base <ref>` plus untracked files (`git ls-files --others --exclude-standard`).
 - The user names files, a folder or a module: review that code as it stands.
 - The user names nothing: review uncommitted changes (`git diff HEAD` plus untracked files). If there are none, ask what to review.
 
-If a ref does not resolve or the target is empty, say so and stop. If the target is too large to read carefully, review it in passes, starting with entry points and code that handles untrusted input or writes data. Say what you did not read.
+If a ref does not resolve or the target is empty, say so and stop. Do not spawn anything.
 
 ## 2. Identify the standards sources
 
 Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Also look at `AGENTS.md`, `CLAUDE.md`, style guides and decision records under `docs/`, and linter and type-checker config.
 
-Then read neighbouring code and callers to learn the existing conventions, and work out what the software is (script, prototype, library, production service) so you judge it accordingly.
+Then read enough neighbouring code to say what the existing conventions are and what the software is (script, prototype, library, production service).
+
+## Delegate
+
+Spawn these five reviewers in parallel, using your sub-agent tool (Agent or Task in Claude Code and OpenCode, `spawn_agent` in Codex). Use a general-purpose agent that can read files and run git. If fewer can run at once, run them in batches.
+
+| Reviewer     | Job                       |
+| ------------ | ------------------------- |
+| Standards    | Step 3                    |
+| Smells       | Step 4                    |
+| Code quality | Step 5, checks 1 to 5     |
+| Architecture | Step 5, checks 6, 7 and 9 |
+| Security     | Step 5, check 8           |
+
+Sub-agents do not see this conversation, so each brief must be complete on its own:
+
+- its job, and the absolute path of this `SKILL.md` with the sections to read: its own job plus "Rules for all reviewers". If it may not be able to read that path, paste those sections into the brief word for word.
+- the exact target: the git command and file list, or the paths
+- the standards files, the conventions and the kind of software from step 2
+- anything the user asked to focus on or ignore
+
+Do not tell a reviewer what you expect it to find.
+
+If the target is too large for one reviewer to read carefully, split it by module and spawn a set per part, starting with entry points and code that handles untrusted input or writes data.
+
+If you have no sub-agent tool or spawning fails, do each job yourself, one at a time, and say so under Scope. If one reviewer fails, retry it once, then do its job yourself or mark it "Not checked".
+
+## Rules for all reviewers
+
+- Read only. Do not edit files, commit, or change branches.
+- Read callers and neighbouring code as needed, not just the target.
+- **The repo overrides.** Where a documented standard endorses something a smell or check would flag, suppress it and note that. The exception is a real security hole or data-loss risk: report it and note that the repo rule allows it.
+- **Skip what tooling enforces.** Leave out anything a formatter, linter or type checker already catches.
+- Do not invent findings: a clean result is a valid result.
+
+Each finding needs:
+
+- `file:line` and the relevant code
+- the concrete consequence
+- a suggested fix
+- **kind**: _violation_ (breaks a documented rule or clearly causes harm) or _judgement call_
+- **severity**: _critical_ (security hole, data loss, wrong results on realistic input), _important_ (likely to cause bugs or make changes costly), or _minor_
+
+Return only: your findings, a result for each check you were given, unconfirmed suspicions, any suppressed findings, and what you did not read.
 
 ## 3. Check the documented standards
 
 Report every place the target breaks a documented standard. Cite the file and the rule, and quote the code. These can be hard violations. If no standards are documented, say so.
-
-Two rules apply to the rest of this review:
-
-- **The repo overrides.** Where a documented standard endorses something a smell or check below would flag, suppress it. The exception is a real security hole or data-loss risk: report it and note that the repo rule allows it.
-- **Skip what tooling enforces.** Leave out anything a formatter, linter or type checker already catches.
 
 ## 4. Match the smell baseline
 
@@ -56,8 +101,6 @@ A smell is always a judgement call, never a hard violation. Label it that way ("
 
 ## 5. Run the nine checks
 
-Report each problem once. If a smell already covers it, leave it as a smell unless it also causes a concrete bug, security hole or data loss.
-
 ### Code quality
 
 1. **Separation of concerns.** Flag business rules inside route handlers, UI or data-access code. Do not flag a small, readable script or thin handler just because it is not layered.
@@ -75,15 +118,11 @@ Report each problem once. If a smell already covers it, leave it as a smell unle
 
 ## 6. Verify every finding
 
-Check that the problem is not already handled elsewhere (a caller, middleware, a database constraint, a framework default). Each finding needs:
+After all reviewers return, merge their findings. Report each problem once. If a smell already covers it, leave it as a smell unless it also causes a concrete bug, security hole or data loss.
 
-- `file:line` and the relevant code
-- the concrete consequence
-- a suggested fix
-- **kind**: _violation_ (breaks a documented rule or clearly causes harm) or _judgement call_
-- **severity**: _critical_ (security hole, data loss, wrong results on realistic input), _important_ (likely to cause bugs or make changes costly), or _minor_
+Then spawn one new verifier sub-agent with the merged findings, the target and "Rules for all reviewers". Its job is to try to disprove each finding: check whether it is already handled by a caller, middleware, a database constraint or a framework default. It returns _confirmed_, _rejected_ or _unconfirmed_ for each, with evidence. Skip this if there are no findings.
 
-List unconfirmed suspicions under "Needs checking". Do not invent findings: a clean result is a valid result.
+Drop rejected findings and list unconfirmed ones under "Needs checking". Before dropping a _critical_ finding, check the verifier's evidence yourself.
 
 ## 7. Report
 
@@ -108,7 +147,7 @@ List unconfirmed suspicions under "Needs checking". Do not invent findings: a cl
 <Omit if none.>
 
 ## Scope
-<What was reviewed, what was not read, and any repo rules that suppressed a finding.>
+<What was reviewed, what was not read, any repo rules that suppressed a finding, and whether sub-agents were used.>
 ```
 
 "Does not follow" requires at least one violation. Judgement calls alone give "Follows with notes". "Follows" means no problems found in the code you read, not proof that none exist.
