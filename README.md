@@ -1,6 +1,6 @@
 # Engineering Practices Review skill
 
-An agent skill that reviews code against a repo's documented coding standards, a Fowler code-smell baseline and core engineering practices, and reports concrete findings with file:line, consequences, fixes and severity.
+An agent skill that finds strategic design improvements that make code easier to understand and change: shallow modules, complexity pushed up to callers, leaked design decisions and vague names. It reports ranked improvements with concrete scenarios, proposed changes and effort, plus a table of naming fixes.
 
 ## Install
 
@@ -26,7 +26,7 @@ Project-level install works the same way under `.agents/skills/` (or `.opencode/
 
 ## Use
 
-Ask your agent to review a branch, PR, diff, file, folder or module against engineering practices, or invoke it by name (`@engineering-practices-review` in OpenCode).
+Ask your agent whether a file, folder, module, branch or diff is well designed or too complex, or ask for refactoring opportunities. You can also invoke the skill by name (`engineering-practices-review`).
 
 ## License
 
