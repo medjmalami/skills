@@ -2,6 +2,7 @@
 
 name: engineering-practices-review
 description: "Find strategic design improvements that make code easier to understand and change: shallow modules, complexity pushed up to callers, leaked design decisions, comments that repeat the code and vague names. Use when the user asks whether code is well designed or too complex, wants a design or maintainability review, or asks for refactoring opportunities."
+license: MIT
 ---
 
 # Engineering practices review
@@ -54,6 +55,10 @@ Move complexity down only when it belongs to that module and makes its interface
 - Special-case code inside a general-purpose mechanism.
 - Functions that cannot be understood without reading each other.
 - Repeated non-trivial logic.
+
+### Comments
+
+Flag comments that restate what the code already says, or that are now stale or contradict it. Delete comments that repeat the code; keep only ones that explain intent or a constraint the code cannot show.
 
 ### Names
 
