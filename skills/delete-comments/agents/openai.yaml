@@ -1,0 +1,3 @@
+interface:
+  display_name: "Delete Comments"
+  short_description: "Categorise and remove code comments"
