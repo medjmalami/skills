@@ -1,6 +1,6 @@
 # Engineering Practices Review skill
 
-An agent skill that finds strategic design improvements that make code easier to understand and change: shallow modules, complexity pushed up to callers, leaked design decisions, comments that repeat the code and vague names. It reports ranked improvements with concrete scenarios, proposed changes and effort, plus a table of comment and naming fixes.
+An agent skill that finds strategic design improvements that make code easier to understand and change: shallow modules, complexity pushed up to callers, leaked design decisions and vague names. It reports ranked improvements with concrete scenarios, proposed changes and effort, plus a table of naming fixes.
 
 ## Install
 

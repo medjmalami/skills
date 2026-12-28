@@ -56,10 +56,6 @@ Move complexity down only when it belongs to that module and makes its interface
 - Functions that cannot be understood without reading each other.
 - Repeated non-trivial logic.
 
-### Comments
-
-Flag comments that restate what the code already says, or that are now stale or contradict it. Delete comments that repeat the code; keep only ones that explain intent or a constraint the code cannot show.
-
 ### Names
 
 Flag variable, function, class and file names that are too broad to say what they hold or do, or that mean two different things. Judge in context: `data` or `result` can be fine in a few lines. Always propose a replacement. If no short, precise name fits, report the design problem behind it.
