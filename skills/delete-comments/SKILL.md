@@ -20,7 +20,7 @@ For each comment, take this action:
 
 - Tautology/Stale: delete the comment
 - Excuse: delete the comment and file an issue to fix the hacky implementation
-- Decision Record: move it into an ADR
+- Decision Record: move it into an ADR. Follow the repository's existing ADR folder, naming and template. If the repository has no ADR setup, create `docs/adr/` and add a numbered file such as `0001-short-title.md` covering context, decision and consequences.
 
 Once this is done:
 
