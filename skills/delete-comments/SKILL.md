@@ -24,6 +24,6 @@ For each comment, take this action:
 
 Once this is done:
 
-- Create a lint rule banning comments for the codebase or section of code
-- Take a ratchet approach, assuming not all comments will be deleted this PR
-- Estimate for me how many lines of code we'll shed by deleting all comments
+- Create a lint rule banning comments for the codebase or section of code.
+- If some comments remain, take a ratchet approach: establish a baseline of the remaining comments so no new comments can be added, and remove the baseline over time. If all comments were deleted, enforce the ban with no exceptions.
+- Report how many lines of code were shed by deleting comments. If any comments remain, also estimate how many additional lines deleting them would shed.
