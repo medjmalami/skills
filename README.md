@@ -8,7 +8,7 @@ An agent skill that finds strategic design improvements that make code easier to
 
 ## Delete Comments
 
-An agent skill from Matt Pocock that reviews every code comment in a codebase or section of code and categorises each one as tautology, excuse, stale or decision record. It deletes tautologies and stale comments, files issues for excuses, moves decision records into ADRs, adds a ratchet lint rule banning comments, creates a `/delete-comment` skill for repeat use and estimates how many lines of code deleting all comments would shed.
+An agent skill from Matt Pocock that reviews every code comment in a codebase or section of code and categorises each one as tautology, excuse, stale or decision record. It deletes tautologies and stale comments, files issues for excuses, moves decision records into ADRs, adds a ratchet lint rule banning comments and estimates how many lines of code deleting all comments would shed.
 
 ## Install
 

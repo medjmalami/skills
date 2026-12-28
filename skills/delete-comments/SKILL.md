@@ -21,3 +21,9 @@ For each comment, take this action:
 - Tautology/Stale: delete the comment
 - Excuse: delete the comment and file an issue to fix the hacky implementation
 - Decision Record: move it into an ADR
+
+Once this is done:
+
+- Create a lint rule banning comments for the codebase or section of code
+- Take a ratchet approach, assuming not all comments will be deleted this PR
+- Estimate for me how many lines of code we'll shed by deleting all comments
